@@ -71,3 +71,15 @@ def test_model_selection_is_explicit_and_round_trips():
         assert "only supports" in str(exc)
     else:
         raise AssertionError("GPT-2 must reject the production Llama recipe")
+
+
+def test_seed_override_for_noise_floor_runs():
+    import pytest as _pytest
+    from trashpanda.config import resolve_training_config
+
+    config = resolve_training_config("40m-titanx", {"seed": 7})
+    assert config.training.seed == 7
+    assert resolve_training_config("40m-titanx").training.seed == 42
+    for bad in (-1, 1.5, "3"):
+        with _pytest.raises(ValueError):
+            resolve_training_config("40m-titanx", {"seed": bad})

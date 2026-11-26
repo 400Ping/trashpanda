@@ -193,7 +193,7 @@ class Config:
         return asdict(self)
 
 
-TRAINING_OVERRIDE_KEYS = frozenset({"token_budget", "microbatch_size", "learning_rate", "repeat_data"})
+TRAINING_OVERRIDE_KEYS = frozenset({"token_budget", "microbatch_size", "learning_rate", "repeat_data", "seed"})
 
 
 def _read_json(path: str | Path) -> Any:
@@ -209,7 +209,7 @@ def _strict_flat_overrides(value: Mapping[str, Any] | None) -> dict[str, Any]:
     unknown = set(value) - TRAINING_OVERRIDE_KEYS
     if unknown:
         raise ValueError(
-            "training overrides only allow token_budget, microbatch_size, learning_rate, repeat_data; "
+            "training overrides only allow token_budget, microbatch_size, learning_rate, repeat_data, seed; "
             f"unknown: {sorted(unknown)}"
         )
     result = dict(value)
@@ -220,6 +220,8 @@ def _strict_flat_overrides(value: Mapping[str, Any] | None) -> dict[str, Any]:
         raise ValueError("learning_rate must be a finite float > 0")
     if "repeat_data" in result and type(result["repeat_data"]) is not bool:
         raise ValueError("repeat_data must be boolean")
+    if "seed" in result and (type(result["seed"]) is not int or result["seed"] < 0):
+        raise ValueError("seed must be an integer >= 0")
     return result
 
 
@@ -230,7 +232,7 @@ def resolve_training_config(
 ) -> Config:
     """Resolve recipe defaults plus strict flat overrides.
 
-    ``values`` is intentionally the same four-key surface as the JSON form;
+    ``values`` is intentionally the same five-key surface as the JSON form;
     this makes CLI precedence explicit and prevents arbitrary config mutation.
     """
     base = get_recipe(recipe) if isinstance(recipe, str) else recipe
