@@ -100,6 +100,31 @@ def build_parser() -> argparse.ArgumentParser:
     federate_evaluate = federate_commands.add_parser("evaluate", help="evaluate the completed global model in participant processes")
     federate_evaluate.add_argument("--run", type=Path, required=True)
     federate_evaluate.add_argument("--max-batches", type=int)
+
+    bench = commands.add_parser("bench", help="benchmark checkpoints and baselines with error bars")
+    bench_commands = bench.add_subparsers(dest="bench_command", required=True)
+    bench_run = bench_commands.add_parser("run", help="score one model on a set of tasks")
+    bench_run.add_argument("--model", required=True, help="checkpoint file, run folder (newest checkpoint), or hf:REPO_OR_FOLDER[@REVISION]")
+    bench_run.add_argument("--tasks", default="quick", help="comma-separated tasks or suites (quick, standard, code, english); see `bench tasks`")
+    bench_run.add_argument("--output", type=Path, required=True, help="result folder to write")
+    bench_run.add_argument("--data", type=Path, help="prepared dataset folder, for heldout-bpb")
+    bench_run.add_argument("--exclude-sources-from", type=Path, help="prepared dataset the model trained on: its train sources are dropped from heldout-bpb")
+    bench_run.add_argument("--limit", type=int, help="items per task (per source/kind for heldout-bpb, code-pairs, blimp)")
+    bench_run.add_argument("--device", default="cpu")
+    bench_run.add_argument("--batch-size", type=int, default=32)
+    bench_compare = bench_commands.add_parser("compare", help="paired comparison of two result folders (B minus A)")
+    bench_compare.add_argument("a", type=Path)
+    bench_compare.add_argument("b", type=Path)
+    bench_compare.add_argument("--noise", type=Path, help="noise.json from `bench noise`; differences below it are within noise")
+    bench_compare.add_argument("--json", action="store_true")
+    bench_noise = bench_commands.add_parser("noise", help="spread of each metric across results of one configuration")
+    bench_noise.add_argument("results", type=Path, nargs="+")
+    bench_noise.add_argument("--output", type=Path, help="write noise.json here")
+    bench_noise.add_argument("--snr", type=Path, nargs="*", help="final results of different models, to report signal-to-noise")
+    bench_table = bench_commands.add_parser("table", help="Markdown table of several result folders")
+    bench_table.add_argument("results", type=Path, nargs="+")
+    bench_table.add_argument("--all-metrics", action="store_true")
+    bench_commands.add_parser("tasks", help="list tasks and suites")
     return parser
 
 
@@ -205,6 +230,53 @@ def _reader(path: Path, split: str) -> SequenceReader:
         raise
 
 
+def _bench(args: Any) -> int:
+    from .bench import runner
+    from .bench.tasks import SUITES, TASKS
+
+    if args.bench_command == "tasks":
+        for name, cls in TASKS.items():
+            print(f"{name:14s} {cls.description}")
+        print()
+        for name, members in SUITES.items():
+            print(f"suite {name:8s} {', '.join(members)}")
+        return 0
+    if args.bench_command == "run":
+        apply_memory_fraction()
+        options = {"data": args.data} if args.data else {}
+        if args.exclude_sources_from:
+            options["exclude_from"] = args.exclude_sources_from
+        result = runner.run(args.model, args.tasks.split(","), args.output, device=args.device, limit=args.limit, batch_size=args.batch_size, options=options)
+        print(runner.table([args.output]))
+        print(f"\nwrote {args.output / 'result.json'} ({result['seconds']}s)")
+        return 0 if all("error" not in t for t in result["tasks"].values()) else 1
+    if args.bench_command == "compare":
+        noise = None
+        if args.noise:
+            noise = {k: v["sd"] for k, v in json.loads(args.noise.read_text()).items() if v.get("sd") is not None}
+        comparison = runner.compare(args.a, args.b, noise=noise)
+        print(json.dumps(comparison, indent=2, sort_keys=True) if args.json else runner.comparison_table(comparison))
+        return 0
+    if args.bench_command == "noise":
+        table = runner.noise(args.results)
+        if args.output:
+            args.output.write_text(json.dumps(table, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print("| task/metric | mean | SD | relative SD |\n|---|---|---|---|")
+        for key, row in table.items():
+            sd = f"{row['sd']:.4f}" if row["sd"] is not None else "n/a"
+            rel = f"{row['relative_sd']:.2%}" if row["relative_sd"] is not None else "n/a"
+            print(f"| {key} | {row['mean']:.4f} | {sd} | {rel} |")
+        if args.snr:
+            print("\n| task/metric | signal | noise | SNR |\n|---|---|---|---|")
+            for key, row in runner.snr(args.snr, table).items():
+                print(f"| {key} | {row['signal']:.3f} | {row['noise']:.3f} | {row['snr']:.1f} |")
+        return 0
+    if args.bench_command == "table":
+        print(runner.table(args.results, metric_choice="all" if args.all_metrics else "primary"))
+        return 0
+    raise AssertionError(args.bench_command)
+
+
 MEMORY_FRACTION_ENV = "TRASHPANDA_CUDA_MEMORY_FRACTION"
 
 
@@ -245,6 +317,8 @@ def apply_memory_fraction(environ: Any = None) -> float | None:
 
 def _main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "bench":
+        return _bench(args)
     if args.command in {"train", "evaluate", "sample", "federate"}:
         apply_memory_fraction()
     if args.command == "federate":
