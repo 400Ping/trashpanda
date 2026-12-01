@@ -299,3 +299,19 @@ def test_seen_source_matching_keeps_dataset_selections_apart():
 
     assert _base("github:apache/kafka@abc") == _base("github:apache/kafka@def")
     assert _base("hf:HuggingFaceFW/fineweb-edu/sample-10BT@rev:train") != _base("hf:HuggingFaceFW/fineweb-edu/sample-10BT@rev:validation")
+
+
+def test_code_pairs_cover_24_kinds_and_python_bugs_are_real():
+    import ast
+    pairs = code_pairs.generate(30)
+    assert len({p.kind for p in pairs}) == len(code_pairs.GENERATORS) == 24
+    for p in pairs:
+        if p.language == "python":
+            ast.parse(p.good)                      # every correct snippet is valid Python
+    for kind in ("python_missing_colon", "python_assign_in_condition"):
+        for p in (q for q in pairs if q.kind == kind):
+            with pytest.raises(SyntaxError):
+                ast.parse(p.bad)                   # and these bugs really don't parse
+    # The first 12 kinds are unchanged, so earlier results stay comparable item by item.
+    old = code_pairs.generate(5, kinds=["java_loop_bound", "python_range_bound"])
+    assert old[0].id == "java_loop_bound-0001" and old[-1].kind == "python_range_bound"

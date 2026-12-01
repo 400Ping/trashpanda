@@ -143,6 +143,111 @@ def python_missing_self(rng):
     return template.format(c=cls, f=field, arg="self"), template.format(c=cls, f=field, arg="")
 
 
+NUMERIC = ["count", "total", "size", "index", "limit", "offset", "port", "width", "height", "score", "price", "weight"]
+
+
+def _snake(rng: random.Random, pool: list[str] = NOUNS) -> str:
+    return "_".join(rng.sample(pool, rng.choice([1, 2])))
+
+
+def _snakes(rng: random.Random, k: int) -> list[str]:
+    seen: list[str] = []
+    while len(seen) < k:
+        name = _snake(rng)
+        if name not in seen:
+            seen.append(name)
+    return seen
+
+
+# More kinds (24 in all). The interval on this task is clustered by kind, so
+# it narrows with the number of kinds, not with pairs per kind.
+
+def java_assign_in_condition(rng):
+    a, b = _distinct(rng, 2)
+    template = "        if ({a} {op} {b}) {{\n            return {a};\n        }}\n"
+    return template.format(a=a, b=b, op="=="), template.format(a=a, b=b, op="=")
+
+
+def java_empty_if(rng):
+    a = _ident(rng)
+    limit = rng.randint(2, 999)
+    good = f"        if ({a} > {limit}) {{\n            {a} = {limit};\n        }}\n"
+    bad = f"        if ({a} > {limit}); {{\n            {a} = {limit};\n        }}\n"
+    return good, bad
+
+
+def java_char_for_string(rng):
+    a = _ident(rng)
+    word = rng.choice(NOUNS)
+    template = "        String {a} = {q}{w}{q};\n        log({a});\n"
+    return template.format(a=a, w=word, q='"'), template.format(a=a, w=word, q="'")
+
+
+def java_integer_division(rng):
+    total, n, avg = _distinct(rng, 3)
+    good = f"        double {avg} = (double) {total} / {n};\n        return {avg};\n"
+    bad = f"        double {avg} = (double) ({total} / {n});\n        return {avg};\n"
+    return good, bad
+
+
+def java_last_index(rng):
+    arr, last = _distinct(rng, 2)
+    template = "        int {last} = {arr}[{arr}.length{off}];\n        return {last};\n"
+    return template.format(arr=arr, last=last, off=" - 1"), template.format(arr=arr, last=last, off="")
+
+
+def java_missing_new(rng):
+    name = _ident(rng)
+    cls = rng.choice(CLASSES)
+    template = "        List<{c}> {n} = {new}ArrayList<>();\n        {n}.add(first);\n"
+    return template.format(c=cls, n=name, new="new "), template.format(c=cls, n=name, new="")
+
+
+def python_assign_in_condition(rng):
+    a = _snake(rng)
+    k = rng.randint(1, 99)
+    fn = "_".join([rng.choice(VERBS), rng.choice(NOUNS)])
+    template = "def {f}({a}):\n    if {a} {op} {k}:\n        return True\n    return False\n"
+    return template.format(f=fn, a=a, k=k, op="=="), template.format(f=fn, a=a, k=k, op="=")
+
+
+def python_return_in_loop(rng):
+    xs, total = _snakes(rng, 2)
+    fn = "_".join([rng.choice(VERBS), rng.choice(NOUNS)])
+    good = f"def {fn}({xs}):\n    {total} = 0\n    for x in {xs}:\n        {total} += x\n    return {total}\n"
+    bad = f"def {fn}({xs}):\n    {total} = 0\n    for x in {xs}:\n        {total} += x\n        return {total}\n"
+    return good, bad
+
+
+def python_str_plus_int(rng):
+    n = _snake(rng, NUMERIC)
+    label = rng.choice(NOUNS)
+    template = "def describe({n}):\n    return \"{l}: \" + {v}\n"
+    return template.format(n=n, l=label, v=f"str({n})"), template.format(n=n, l=label, v=n)
+
+
+def python_append_returns_none(rng):
+    xs, x = _snakes(rng, 2)
+    fn = "_".join(["add", rng.choice(NOUNS)])
+    good = f"def {fn}({xs}, {x}):\n    {xs}.append({x})\n    return {xs}\n"
+    bad = f"def {fn}({xs}, {x}):\n    {xs} = {xs}.append({x})\n    return {xs}\n"
+    return good, bad
+
+
+def python_last_index(rng):
+    xs = _snake(rng)
+    fn = "_".join(["last", rng.choice(NOUNS)])
+    template = "def {f}({xs}):\n    return {xs}[len({xs}){off}]\n"
+    return template.format(f=fn, xs=xs, off=" - 1"), template.format(f=fn, xs=xs, off="")
+
+
+def python_missing_colon(rng):
+    a = _snake(rng)
+    fn = "_".join([rng.choice(VERBS), rng.choice(NOUNS)])
+    template = "def {f}({a}){c}\n    if not {a}:\n        return None\n    return {a}\n"
+    return template.format(f=fn, a=a, c=":"), template.format(f=fn, a=a, c="")
+
+
 GENERATORS: dict[str, tuple[str, Callable]] = {
     "java_loop_bound": ("java", java_loop_bound),
     "java_undeclared_variable": ("java", java_undeclared_variable),
@@ -156,6 +261,18 @@ GENERATORS: dict[str, tuple[str, Callable]] = {
     "python_undefined_name": ("python", python_undefined_name),
     "python_mutable_default": ("python", python_mutable_default),
     "python_missing_self": ("python", python_missing_self),
+    "java_assign_in_condition": ("java", java_assign_in_condition),
+    "java_empty_if": ("java", java_empty_if),
+    "java_char_for_string": ("java", java_char_for_string),
+    "java_integer_division": ("java", java_integer_division),
+    "java_last_index": ("java", java_last_index),
+    "java_missing_new": ("java", java_missing_new),
+    "python_assign_in_condition": ("python", python_assign_in_condition),
+    "python_return_in_loop": ("python", python_return_in_loop),
+    "python_str_plus_int": ("python", python_str_plus_int),
+    "python_append_returns_none": ("python", python_append_returns_none),
+    "python_last_index": ("python", python_last_index),
+    "python_missing_colon": ("python", python_missing_colon),
 }
 
 

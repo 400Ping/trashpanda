@@ -229,7 +229,7 @@ class MinimalPairs(Task):
 
 class CodePairs(MinimalPairs):
     name = "code-pairs"
-    description = "correct vs one-bug code, 12 bug kinds in Java and Python (generated, 200 per kind)"
+    description = "correct vs one-bug code, 24 bug kinds in Java and Python (generated, 200 per kind)"
 
     def pairs(self):
         per_kind = self.options.get("per_kind") or (max(1, self.limit // len(code_pairs.GENERATORS)) if self.limit else 200)

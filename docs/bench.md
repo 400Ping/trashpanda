@@ -34,7 +34,7 @@ by `trashpanda export`. A checkpoint and its export score identically.
 | Task | What it measures | Primary metric |
 |---|---|---|
 | `heldout-bpb` | Bits per byte on the validation split of a prepared dataset, per source (each Apache repo, FineWeb). Needs `--data`. | `bpb` (lower is better) |
-| `code-pairs` | 2,400 generated pairs of correct and one-bug code (12 bug kinds, Java and Python). Passes when the correct one is more likely. | `acc`, with `margin` in nats |
+| `code-pairs` | 4,800 generated pairs of correct and one-bug code (24 bug kinds, Java and Python). Passes when the correct one is more likely. The interval is clustered by bug kind, so it narrows with more kinds, not more pairs per kind. | `acc`, with `margin` in nats |
 | `blimp` | 67,000 English grammar minimal pairs. | `acc`, `margin` |
 | `hellaswag`, `arc-easy`, `arc-challenge`, `sciq`, `openbookqa` | Multiple choice, cloze form. | `bpb_correct`; also `acc`, `acc_norm`, `acc_centered`, `margin` |
 | `lambada` | Last word of a passage. | `acc`; `bpb_target` |
