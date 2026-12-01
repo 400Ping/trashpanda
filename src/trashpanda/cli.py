@@ -16,6 +16,9 @@ from .provenance import inspect_bundle, load_policy, verify_bundle
 from .tokenizer import TinyWordLevelTokenizer, load_tokenizer
 
 
+
+NOISE_K = 1.96 * 2 ** 0.5   # 95% for the difference of two single runs, given the seed SD
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="trashpanda", description="Deterministic CPU/GPU causal-LM training")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -115,7 +118,11 @@ def build_parser() -> argparse.ArgumentParser:
     bench_compare = bench_commands.add_parser("compare", help="paired comparison of two result folders (B minus A)")
     bench_compare.add_argument("a", type=Path)
     bench_compare.add_argument("b", type=Path)
-    bench_compare.add_argument("--noise", type=Path, help="noise.json from `bench noise`; differences below it are within noise")
+    bench_compare.add_argument("--noise", type=Path, help="noise.json from `bench noise`; a difference must exceed "
+                               "--noise-k times its seed SD to count")
+    bench_compare.add_argument("--noise-k", type=float, default=NOISE_K,
+                               help="multiple of the seed SD a difference must exceed [1.96 x sqrt(2) = 2.77: "
+                                    "95%% for the difference of two single runs]")
     bench_compare.add_argument("--json", action="store_true")
     bench_noise = bench_commands.add_parser("noise", help="spread of each metric across results of one configuration")
     bench_noise.add_argument("results", type=Path, nargs="+")
@@ -253,9 +260,14 @@ def _bench(args: Any) -> int:
     if args.bench_command == "compare":
         noise = None
         if args.noise:
-            noise = {k: v["sd"] for k, v in json.loads(args.noise.read_text()).items() if v.get("sd") is not None}
+            # Two single runs of one recipe differ by sqrt(2) x SD on average; a
+            # 95% rule needs 1.96 x sqrt(2) x SD, not 1 SD.
+            noise = {k: args.noise_k * v["sd"] for k, v in json.loads(args.noise.read_text()).items()
+                     if v.get("sd") is not None}
         comparison = runner.compare(args.a, args.b, noise=noise)
         print(json.dumps(comparison, indent=2, sort_keys=True) if args.json else runner.comparison_table(comparison))
+        if noise and not args.json:
+            print(f"\nverdicts count a difference only beyond {args.noise_k:.2f} x the seed SD in {args.noise.name}")
         return 0
     if args.bench_command == "noise":
         table = runner.noise(args.results)

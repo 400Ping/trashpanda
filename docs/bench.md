@@ -79,9 +79,17 @@ python -m trashpanda train --recipe 40m-titanx --data DATA --tokens 100000000 \
 python -m trashpanda bench noise /data/bench/trial-40m /data/bench/trial-40m-seed2 \
     /data/bench/trial-40m-seed3 --output /data/bench/noise-40m.json
 
-# Comparisons can then call anything smaller than that spread "within noise"
+# Comparisons then count a difference only when it is beyond seed noise
 python -m trashpanda bench compare A B --noise /data/bench/noise-40m.json
 ```
+
+Two single runs of the same recipe differ by about √2 × the seed SD, so with
+`--noise` a difference counts as better or worse only when its interval
+excludes zero **and** it is larger than 1.96 × √2 ≈ 2.77 × the seed SD: the
+95% rule for comparing one run with another. `--noise-k` changes the
+multiple. Three seeds estimate the SD only roughly (it could be half or
+double), so treat a difference near the threshold as unsettled; more seeds
+sharpen it.
 
 Scoring the last few checkpoints of one run gives a cheaper, smaller estimate
 (checkpoint noise). With final results of several different models,

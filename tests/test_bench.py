@@ -315,3 +315,11 @@ def test_code_pairs_cover_24_kinds_and_python_bugs_are_real():
     # The first 12 kinds are unchanged, so earlier results stay comparable item by item.
     old = code_pairs.generate(5, kinds=["java_loop_bound", "python_range_bound"])
     assert old[0].id == "java_loop_bound-0001" and old[-1].kind == "python_range_bound"
+
+
+def test_noise_threshold_is_for_two_single_runs():
+    from trashpanda import cli
+    assert abs(cli.NOISE_K - 2.7719) < 1e-3
+    args = cli.build_parser().parse_args(["bench", "compare", "a", "b", "--noise", "n.json"])
+    assert args.noise_k == cli.NOISE_K
+    assert cli.build_parser().parse_args(["bench", "compare", "a", "b", "--noise-k", "2"]).noise_k == 2.0
