@@ -62,6 +62,8 @@ The [roadmap](docs/roadmap/README.md) tracks remaining first-model work.
   sessions, and inspect/export a provenance-carrying model.
 - [CPU quickstart](docs/getting-started.md): exercise preparation, training, resume,
   evaluation, and offline export without a GPU or downloaded training data.
+- [Workstation scripts](docs/workstation.md): one-command training and benchmarking on a
+  local GPU machine, with GPU blower and case fan control.
 - [Small local GPU guide](docs/small-gpu.md): install, prepare, train, and resume the
   `22m-gtx1060` and `40m-titanx` recipes on consumer NVIDIA cards, and split each
   update across several cards with `--gpus`.

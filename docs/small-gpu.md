@@ -1,6 +1,6 @@
 # Training on a small local NVIDIA GPU
 
-[Executive summary](../README.md) · [CPU quickstart](getting-started.md) · [Supported models](models.md)
+[Executive summary](../README.md) · [CPU quickstart](getting-started.md) · [Supported models](models.md) · [Workstation scripts and fans](workstation.md)
 
 Two recipes target a single consumer GPU. Both are randomly initialized Llama
 models that use the pinned 32k Mistral tokenizer and a 512-token context, so one
