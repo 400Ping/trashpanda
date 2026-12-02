@@ -65,7 +65,19 @@ def _records(export: Path) -> dict[str, dict]:
     return found
 
 
-def model_card(export: Path, repo: str, license_id: str, datasets: list[str], evaluation: dict | None, recipe: str | None) -> str:
+def bench_section(paths: list[Path], tasks: list[str] | None = None) -> str:
+    """Markdown benchmark table from `trashpanda bench` result folders (this model first)."""
+    from trashpanda.bench import runner
+
+    return ("## Benchmarks\n\n"
+            "Scored with `trashpanda bench`; ± is the half-width of a 95% interval "
+            "(clustered where items share a source). ↑ higher is better, ↓ lower is better. "
+            "Each column is one model's result folder.\n\n" + runner.table(paths, tasks=tasks) + "\n")
+
+
+def model_card(export: Path, repo: str, license_id: str, datasets: list[str], evaluation: dict | None, recipe: str | None,
+               *, about: str | None = None, prompt: str = "The water cycle", bench: str | None = None,
+               tags: list[str] | None = None) -> str:
     hf = json.loads((export / "config.json").read_text())
     records = _records(export)
     manifest = json.loads((export / "provenance-manifest.json").read_text()) if (export / "provenance-manifest.json").exists() else {}
@@ -81,7 +93,7 @@ def model_card(export: Path, repo: str, license_id: str, datasets: list[str], ev
     budget = (records.get("run") or {}).get("requested_budget")
     checkpoint_sha = (records.get("artifact") or {}).get("source_checkpoint_sha256", "?")
     front = ["---", f"license: {license_id}", "library_name: transformers", "pipeline_tag: text-generation",
-             "tags:", "- trashpanda", f"- {hf.get('model_type', 'llama')}", "- base-model"]
+             "tags:", "- trashpanda", f"- {hf.get('model_type', 'llama')}", "- base-model"] + [f"- {t}" for t in tags or []]
     if datasets:
         front += ["datasets:"] + [f"- {d}" for d in datasets]
     front += ["---", ""]
@@ -111,15 +123,16 @@ def model_card(export: Path, repo: str, license_id: str, datasets: list[str], ev
 A small base language model trained from scratch with [trashpanda](https://github.com/AtA-Systems/trashpanda).
 It continues text; it is not instruction- or chat-tuned, and it makes up facts.
 
-{table}
+{about.strip() + chr(10) + chr(10) if about else ""}{table}
 
+{bench or ""}
 ## Use
 
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 tok = AutoTokenizer.from_pretrained("{repo}")
 model = AutoModelForCausalLM.from_pretrained("{repo}")
-ids = tok("The water cycle", return_tensors="pt")
+ids = tok({json.dumps(prompt)}, return_tensors="pt")
 out = model.generate(**ids, max_new_tokens=64, do_sample=True, temperature=0.7, top_k=40)
 print(tok.decode(out[0], skip_special_tokens=True))
 ```
@@ -152,6 +165,12 @@ def main() -> int:
     parser.add_argument("--dataset", action="append", default=[], help="Hub dataset id used for training (repeatable)")
     parser.add_argument("--recipe", help="trashpanda recipe name to show in the card, e.g. 40m-titanx")
     parser.add_argument("--evaluation", type=Path, help="JSON from `trashpanda evaluate` to show in the card")
+    parser.add_argument("--about", type=Path, help="Markdown file describing the model, placed under the card's first paragraph")
+    parser.add_argument("--prompt", default="The water cycle", help="prompt in the card's usage example")
+    parser.add_argument("--bench", type=Path, action="append", default=[],
+                        help="`trashpanda bench` result folder for the card's table (repeatable; this model first)")
+    parser.add_argument("--bench-tasks", help="comma-separated tasks to show in the table (default: all)")
+    parser.add_argument("--tag", action="append", default=[], help="extra Hub tag, e.g. code (repeatable)")
     parser.add_argument("--public", action="store_true", help="create the repo public (default: private)")
     parser.add_argument("--message", default=None, help="commit message")
     parser.add_argument("--dry-run", action="store_true", help="verify and write the staged folder, upload nothing")
@@ -169,11 +188,14 @@ def main() -> int:
     verify(export)
     print("provenance: verified")
     evaluation = json.loads(args.evaluation.read_text()) if args.evaluation else None
+    about = args.about.read_text(encoding="utf-8") if args.about else None
+    bench = bench_section(args.bench, args.bench_tasks.split(",") if args.bench_tasks else None) if args.bench else None
 
     stage_root = Path(tempfile.mkdtemp(prefix="tp-publish-"))
     stage = stage_root / export.name
     shutil.copytree(export, stage)
-    (stage / "README.md").write_text(model_card(export, args.repo, args.license, args.dataset, evaluation, args.recipe), encoding="utf-8")
+    (stage / "README.md").write_text(model_card(export, args.repo, args.license, args.dataset, evaluation, args.recipe,
+                                                    about=about, prompt=args.prompt, bench=bench, tags=args.tag), encoding="utf-8")
     files = sorted(p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file())
     size = sum((stage / f).stat().st_size for f in files)
     print(f"staged {len(files)} files, {size / 1e6:.1f} MB, in {stage}")

@@ -386,7 +386,10 @@ fi
 
 if [[ -n $PUBLISH ]] && ! is_done publish; then
   say "publish to $PUBLISH"
-  tpscript publish_export.py "$RUN/export" --repo "$PUBLISH" --recipe "$RECIPE" --evaluation "$RUN/evaluation.txt"
+  pub=(--repo "$PUBLISH" --recipe "$RECIPE" --evaluation "$RUN/evaluation.txt")
+  [[ -f $RUN/bench/result.json ]] && pub+=(--bench "$RUN/bench")
+  [[ $DATA == apache ]] && pub+=(--prompt "/** Returns the number of" --tag code)
+  tpscript publish_export.py "$RUN/export" "${pub[@]}"
   done_mark publish
 fi
 

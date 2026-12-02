@@ -232,15 +232,15 @@ def snr(final_paths: Sequence[Path], noise_table: dict) -> dict:
     return out
 
 
-def table(paths: Sequence[Path], *, metric_choice: str = "primary") -> str:
-    """Markdown table: one row per task/metric, one column per result."""
+def table(paths: Sequence[Path], *, metric_choice: str = "primary", tasks: Sequence[str] | None = None) -> str:
+    """Markdown table: one row per task/metric, one column per result (optionally only `tasks`)."""
     results = [load_result(p) for p in paths]
     labels = [_label(r["model"], p) for r, p in zip(results, paths)]
     lines = ["| task | metric | " + " | ".join(labels) + " |", "|---|---|" + "---|" * len(labels)]
     names = []
     for r in results:
         for name in r["tasks"]:
-            if name not in names:
+            if name not in names and (tasks is None or name in tasks):
                 names.append(name)
     for name in names:
         task = TASKS[name]()

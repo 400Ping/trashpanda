@@ -324,6 +324,24 @@ python scripts/publish_export.py /data/runs/40m-titanx-export \
   --dataset HuggingFaceFW/fineweb-edu --evaluation eval.json
 ```
 
+For a code model, show a code prompt in the card, describe the model in your own words,
+and add a benchmark table next to the baselines (this model's result folder first):
+
+```bash
+python scripts/publish_export.py /data/runs/apache-110m/export \
+  --repo ata-systems/trashpanda-110m-apache --recipe 110m-titanx \
+  --evaluation /data/runs/apache-110m/evaluation.txt --tag code \
+  --prompt "/** Returns the number of" --about about.md \
+  --bench /data/bench/apache-110m --bench /data/bench/gpt2 --bench /data/bench/SmolLM2-135M \
+  --bench-tasks code-pairs,hellaswag,blimp --dry-run
+```
+
+`--about` takes a Markdown file that goes under the card's first paragraph: what the
+model was trained on, what it is for, what it is bad at. `--bench-tasks` leaves out
+tasks that would mislead, such as `heldout-bpb` on a set the model never trained toward.
+`tp-run.sh --publish REPO` adds the run's own bench folder, and for `--data apache`
+the code prompt and `code` tag, by itself.
+
 `eval.json` is the JSON `trashpanda evaluate` prints. Repos are **private** unless
 `--public` is given. The card's license defaults to `apache-2.0`: decide the weights'
 license per model, and keep FineWeb-Edu's attribution terms in mind.
