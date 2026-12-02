@@ -16,6 +16,9 @@
 #   --out DIR              results                              [/data/bench]
 #   --redo                 score again even if a result exists
 #   --force                score even while something else is using the GPUs
+#   --noise FILE           noise.json from `trashpanda bench noise`: comparisons
+#                          between our runs then count only differences beyond
+#                          seed noise
 #   --fans on|max|off      on: tp-fans.py drives the GPU blowers and case fans on
 #                          temperature curves while scoring; max: blowers >=90%,
 #                          case fans flat out; off: leave them on automatic   [on]
@@ -31,7 +34,7 @@ PY=${TP_PY:-$REPO/.venv/bin/python}
 RUNS_DIR=${TP_RUNS:-/data/runs}
 export HF_HOME=${HF_HOME:-/data/models/huggingface}
 DEVICE=${TP_DEVICE:-cuda}
-OUT=/data/bench TASKS=standard DATA=/data/datasets/mix-a60-s1-f60000-mistral LIMIT="" REDO=0 FORCE=0
+NOISE="" OUT=/data/bench TASKS=standard DATA=/data/datasets/mix-a60-s1-f60000-mistral LIMIT="" REDO=0 FORCE=0
 FANS=on FANS_PY=${TP_FANS_PY:-$(dirname "$(readlink -f "$0")")/tp-fans.py}
 RUNS="" BASELINES="gpt2 EleutherAI/pythia-70m EleutherAI/pythia-160m HuggingFaceTB/SmolLM2-135M"
 
@@ -46,8 +49,9 @@ while (($#)); do
     --out) OUT=$2; shift ;;
     --redo) REDO=1 ;;
     --force) FORCE=1 ;;
+    --noise) NOISE=$2; shift ;;
     --fans) FANS=$2; shift ;;
-    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     *) echo "tp-bench: unknown option $1" >&2; exit 1 ;;
   esac
   shift
@@ -191,8 +195,10 @@ for run in $RUNS; do [[ -f $OUT/$run/result.json ]] && ours+=("$OUT/$run"); done
 if ((${#ours[@]} > 1)); then
   for ((i = 1; i < ${#ours[@]}; i++)); do
     echo
-    echo "== $(basename "${ours[i]}") vs $(basename "${ours[0]}") (paired, B − A)"
-    "$PY" -m trashpanda bench compare "${ours[0]}" "${ours[i]}" | tee "$OUT/compare-$(basename "${ours[0]}")-vs-$(basename "${ours[i]}").md"
+    echo "== A = $(basename "${ours[0]}"), B = $(basename "${ours[i]}") (paired, B − A)"
+    noise_args=()
+    [[ -n $NOISE ]] && noise_args=(--noise "$NOISE")
+    "$PY" -m trashpanda bench compare "${ours[0]}" "${ours[i]}" "${noise_args[@]}" | tee "$OUT/compare-$(basename "${ours[0]}")-vs-$(basename "${ours[i]}").md"
   done
 fi
 echo
