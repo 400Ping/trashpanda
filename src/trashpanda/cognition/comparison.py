@@ -28,7 +28,7 @@ def _uncertainty(rows, statistic) -> dict:
     if not all(math.isfinite(value) for value in means):
         raise ValueError('Nonfinite observations')
     average = lambda items: sum(items) / len(items)
-    return dict(seed_mean=average(means), seed_values=dict(zip(sorted(SEEDS), means)),
+    return dict(seed_mean=average(means), seed_values=dict(zip(map(str, sorted(SEEDS)), means)),
                 world_grouped=asdict(bootstrap(rows, statistic, clusters=groups, seed=0, resamples=1000)),
                 between_seed=asdict(bootstrap(means, average, seed=0, resamples=1000)),
                 interpretation='World/session-cluster and between-seed intervals are reported separately; only three seeds, not a joint hierarchical interval.')
