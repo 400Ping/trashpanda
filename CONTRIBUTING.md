@@ -13,7 +13,9 @@ with a question, not a training run.
 | Challenge a claim, share a paper, propose a test or describe a use case | [Discussions](https://github.com/AtA-Systems/trashpanda/discussions/85) |
 | Track agreed work and completion criteria | [Issues](https://github.com/AtA-Systems/trashpanda/issues) and milestones |
 | Explain the implementation and planned engineering | [Technical docs](docs/README.md) and [software roadmap](docs/roadmap/README.md) |
-| Preserve methods, code, tests and measurements | Versioned experiment protocols, runnable code, `tests/` and [reports](reports/README.md) in Git |
+| Preserve methods, code, tests and measurements | [Trashpanda Research](https://github.com/AtA-Systems/trashpanda-research): versioned protocols, experimental code, reproducibility tests and measurements |
+
+Open software PRs here and experimental PRs in `trashpanda-research`. Research pins the software revision it uses; the software must never require a research checkout. Keep Discussions, issues and milestones here, using fully qualified references such as `AtA-Systems/trashpanda#81` in the research repository.
 
 The Wiki is a separate Git repository. A normal checkout does not include it
 or the Discussion threads. To read its history offline:
@@ -44,13 +46,13 @@ actually completed. Delete merged topic branches, not shared integration branche
    that would distinguish them. Use the [research issue template](.github/ISSUE_TEMPLATE/research.md)
    when there is actionable work. A proposal does not authorize compute.
 3. **Before execution**, agree on scope, data rights, budget and stopping rules.
-   Version the protocol under `docs/experiments/`. Freeze the inputs, split
+   Version the protocol under `docs/experiments/` in `trashpanda-research`. Freeze the inputs, split
    identities, baselines, controls, metrics, seeds, selection rules and analysis
    before training. Do not tune on a held-out result.
 4. **Publish evidence**, including negative outcomes, deviations and failed
    controls. Provide commands, source and artifact identities, environment,
    measured costs and uncertainty. State what cannot be reproduced and why.
-5. **Record the interpretation.** Link the exact evidence revision from a new
+5. **Publish findings on the Wiki.** Link the exact evidence revision from a new
    Wiki journal entry. Update the question register and living roadmap together.
    Record why each alternative was set aside and what would reopen it. At each
    milestone transition revisit those questions. Correct prior conclusions in

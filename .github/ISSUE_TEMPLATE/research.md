@@ -17,7 +17,7 @@ title: ''
 ## Deliverables and verification
 
 <!-- Protocol, controls, data constraints, budget approval, intended base branch,
-acceptance checks and publication paths. Include how to record a negative result. -->
+acceptance checks and publication paths in AtA-Systems/trashpanda-research. Include how to record a negative result. -->
 
 ## Follow-up
 
