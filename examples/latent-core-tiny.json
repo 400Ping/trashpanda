@@ -1,0 +1,38 @@
+{
+  "schema": "trashpanda.cognition.config.v1",
+  "recipe": "latent-core-tiny",
+  "wire": {
+    "version": "trashpanda.cognition.interface.v1",
+    "width": 32,
+    "input_slots": 8,
+    "answer_slots": 8,
+    "memory_slots": 8,
+    "top_k": 2
+  },
+  "seed": 0,
+  "device": "cpu",
+  "precision": "fp32",
+  "internal_width": 32,
+  "replacement_width": 64,
+  "working_slots": 8,
+  "heads": 4,
+  "ffn_width": 64,
+  "max_steps": 8,
+  "read_threshold": 0.5,
+  "halt_threshold": 0.5,
+  "memory_policy": "read_only",
+  "data_identity": null,
+  "memory_identity": null,
+  "stage": "anchor",
+  "trainable_modules": [
+    "anchor"
+  ],
+  "lr": 0.001,
+  "weight_decay": 0.01,
+  "grad_clip": 1.0,
+  "batch": 4,
+  "microbatch": 2,
+  "updates": 4,
+  "validation_every": 2,
+  "checkpoint_every": 2
+}

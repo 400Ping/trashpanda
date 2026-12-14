@@ -22,6 +22,8 @@ NOISE_K = 1.96 * 2 ** 0.5   # 95% for the difference of two single runs, given t
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="trashpanda", description="Deterministic CPU/GPU causal-LM training")
     commands = parser.add_subparsers(dest="command", required=True)
+    from .cognition.cli import register as register_cognition
+    register_cognition(commands)
 
     prepare = commands.add_parser("prepare", help="prepare train/validation JSONL into uint16 shards")
     prepare.add_argument("--train", type=Path, action="append", required=True)
@@ -329,6 +331,9 @@ def apply_memory_fraction(environ: Any = None) -> float | None:
 
 def _main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "cognition":
+        from .cognition.cli import dispatch
+        return dispatch(args)
     if args.command == "bench":
         return _bench(args)
     if args.command in {"train", "evaluate", "sample", "federate"}:

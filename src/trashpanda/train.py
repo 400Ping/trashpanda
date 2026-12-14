@@ -92,7 +92,7 @@ def seed_everything(seed: int, *, deterministic: bool = True) -> None:
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
     if deterministic:
-        torch.use_deterministic_algorithms(True, warn_only=True)
+        torch.use_deterministic_algorithms(True, warn_only=False)
         if hasattr(torch.backends, "cudnn"):
             torch.backends.cudnn.deterministic = True
             torch.backends.cudnn.benchmark = False
@@ -129,6 +129,35 @@ def optimizer_param_groups(model: Any, weight_decay: float) -> list[dict[str, An
 
 def _finite_tensor(value: Any) -> bool:
     return bool(torch.isfinite(value).all().item())
+
+
+def backward_microbatch(loss: Any, weight: float, scaler: Any | None = None) -> float:
+    """Check the loss before accumulating its contribution to an update."""
+    if not _finite_tensor(loss):
+        raise FloatingPointError("non-finite loss encountered")
+    scaled_loss = loss * weight
+    if scaler is not None and scaler.is_enabled():
+        scaler.scale(scaled_loss).backward()
+    else:
+        scaled_loss.backward()
+    return float(loss.detach().float().item())
+
+
+def commit_optimizer_update(optimizer: Any, parameters: Any, grad_clip: float, scaler: Any | None = None) -> None:
+    """Clip and commit only after all accumulated gradients are finite."""
+    parameters = tuple(parameters)
+    scaled = scaler is not None and scaler.is_enabled()
+    if scaled:
+        scaler.unscale_(optimizer)
+    for parameter in parameters:
+        if parameter.grad is not None and not _finite_tensor(parameter.grad):
+            raise FloatingPointError("non-finite gradient encountered")
+    torch.nn.utils.clip_grad_norm_(parameters, grad_clip, error_if_nonfinite=True)
+    if scaled:
+        scaler.step(optimizer)
+        scaler.update()
+    else:
+        optimizer.step()
 
 
 class _BoundarySignal:
@@ -450,28 +479,11 @@ def train(
                     targets = targets.to(device, non_blocking=True)
                     with torch.autocast(device_type=device.type, dtype=autocast_dtype, enabled=autocast_enabled):
                         loss = causal_loss(model, inputs, targets)
-                    if not _finite_tensor(loss):
-                        raise FloatingPointError("non-finite loss encountered")
-                    update_loss += float(loss.detach().float().item())
-                    scaled_loss = loss / config.training.grad_accumulation_steps
-                    if scaler.is_enabled():
-                        scaler.scale(scaled_loss).backward()
-                    else:
-                        scaled_loss.backward()
+                    update_loss += backward_microbatch(loss, 1 / config.training.grad_accumulation_steps, scaler)
                     state.micro_steps += 1
-            if scaler.is_enabled():
-                scaler.unscale_(optimizer)
-            for parameter in model.parameters():
-                if parameter.grad is not None and not _finite_tensor(parameter.grad):
-                    raise FloatingPointError("non-finite gradient encountered")
-            torch.nn.utils.clip_grad_norm_(model.parameters(), config.training.grad_clip, error_if_nonfinite=True)
             # The rate this update actually uses (warmup/cosine schedule), for metrics.
             update_lr = float(optimizer.param_groups[0]["lr"])
-            if scaler.is_enabled():
-                scaler.step(optimizer)
-                scaler.update()
-            else:
-                optimizer.step()
+            commit_optimizer_update(optimizer, model.parameters(), config.training.grad_clip, scaler)
             scheduler.step()
             state.update_step += 1
             state.consumed_tokens += schedule.tokens_per_update

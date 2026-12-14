@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import os
 import random
 from pathlib import Path
 import re
 import hashlib
 from typing import Any, Mapping
+
+from ._io import atomic_file
 
 try:
     import numpy as np
@@ -163,26 +164,11 @@ def save_checkpoint(
     }
     if extra:
         payload["extra"] = _cpu_state(dict(extra))
-    temporary = destination.with_name(destination.name + f".tmp-{os.getpid()}")
-    try:
-        with temporary.open("wb") as handle:
-            torch.save(payload, handle, _use_new_zipfile_serialization=True)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, destination)
-        # Ensure the directory entry is durable where supported.
-        try:
-            directory_handle = os.open(destination.parent, os.O_DIRECTORY)
-            try:
-                os.fsync(directory_handle)
-            finally:
-                os.close(directory_handle)
-        except (AttributeError, OSError):
-            pass
-    finally:
-        if temporary.exists():
-            temporary.unlink()
-    return destination
+    return save_optimizer_payload(destination, payload)
+
+
+def save_optimizer_payload(path, payload):
+    return atomic_file(path, lambda handle: torch.save(payload, handle, _use_new_zipfile_serialization=True))
 
 
 def save_training_state(
@@ -221,17 +207,7 @@ def save_training_state(
         payload["model_sha256"] = model_sha256
     if provenance is not None:
         payload["provenance"] = dict(provenance)
-    temporary = destination.with_name(destination.name + f".tmp-{os.getpid()}")
-    try:
-        with temporary.open("wb") as handle:
-            torch.save(payload, handle, _use_new_zipfile_serialization=True)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, destination)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
-    return destination
+    return save_optimizer_payload(destination, payload)
 
 
 def load_checkpoint(path: str | Path, *, model: Any, optimizer: Any | None = None, map_location: str = "cpu") -> dict[str, Any]:

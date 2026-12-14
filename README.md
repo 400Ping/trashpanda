@@ -93,3 +93,12 @@ policy—not automatically safe, legally cleared, or certified by Trashpanda.
 
 For contributions, start with the [open issues](https://github.com/AtA-Systems/trashpanda/issues)
 and distinguish fixes to current behavior from changes to the proposed designs.
+
+### Experimental latent cognition
+
+The separate [`trashpanda cognition` recipe](docs/getting-started-cognition.md)
+runs a small offline bilingual, recurrent, memory-backed prototype. Tiny
+execution is not a quality result and does not change the existing Qwen3
+`cognitive-core` recipe or native Hugging Face exports.
+
+[Research roadmap](https://github.com/AtA-Systems/trashpanda/wiki/Cognition-Roadmap) · [Research journal](https://github.com/AtA-Systems/trashpanda/wiki/Cognition-Journal) · [Experiment reports](https://github.com/AtA-Systems/trashpanda/wiki/Cognition-Experiments)

@@ -9,10 +9,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 from typing import Any, Iterable, Mapping
+
+from .._io import atomic_file
 
 
 SCHEMA_VERSION = "1.0"
@@ -227,17 +228,7 @@ def _iter_payload_files(root: Path) -> list[str]:
 
 
 def _write_json(path: Path, value: Mapping[str, Any]) -> None:
-    temporary = path.with_name(path.name + f".tmp-{os.getpid()}")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        with temporary.open("wb") as handle:
-            handle.write(canonical_bytes(value) + b"\n")
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, path)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
+    atomic_file(path, lambda handle: handle.write(canonical_bytes(value) + b"\n"))
 
 
 def write_record(root: str | Path, record: Mapping[str, Any]) -> Path:
@@ -276,7 +267,6 @@ def build_bundle_manifest(
         unsigned["source_checkpoint_sha256"] = source_checkpoint_sha256
     manifest = dict(unsigned)
     manifest["artifact_id"] = record_identity(unsigned)
-    _write_json(bundle / MANIFEST_NAME, manifest)
     # Keep the old sidecar name as a compact compatibility pointer.  It is not
     # part of the payload set and never replaces the completion manifest.
     _write_json(
@@ -288,6 +278,7 @@ def build_bundle_manifest(
             "records": manifest["records"],
         },
     )
+    _write_json(bundle / MANIFEST_NAME, manifest)
     return manifest
 
 

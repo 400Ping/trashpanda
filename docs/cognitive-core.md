@@ -81,3 +81,11 @@ be prepared again from the same raw collection.
 - **Scratch initialization only:** Selecting `--model qwen3 --recipe cognitive-core` constructs a randomly initialized `Qwen3ForCausalLM`. Trashpanda does not ship pretrained Qwen3 weights or download remote code.
 - **No quality claims without evaluation:** Architecture and recipe shape are only half of a cognitive core; actual reasoning performance depends on the approved training corpus, token budget, and downstream evaluation (see [Benchmarking](bench.md)).
 - **Tokenizer note:** The recipe uses Trashpanda's pinned 32k Mistral tokenizer so it works with existing `uint16` shards and provenance checks. Adopting Qwen3's native ~151k vocabulary would require a documented shard-dtype change (`uint32`) and separate tokenizer rights/hash pinning.
+
+## Separate experimental latent-core recipe
+
+The [`cognition` prototype](getting-started-cognition.md) is not the Qwen3
+`cognitive-core` recipe described on this page. It uses a recurrent latent
+interface, small bilingual modules and local external memory. Its tiny offline
+workflow exercises mechanics only; see the separate research status before
+interpreting its outputs.

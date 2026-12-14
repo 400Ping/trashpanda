@@ -31,3 +31,6 @@ privacy, or public registry publication.
 
 Documentation of these gaps is not a fix for them. The [first-model completion
 plan](../roadmap/first-model.md) identifies the next validation and recovery work.
+
+- [Latent cognition v1](cognition.md): experimental tensor wire, local memory,
+  freeze plans and composite formats, separate from the causal-LM contracts.

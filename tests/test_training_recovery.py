@@ -72,3 +72,20 @@ def test_resume_restores_rng_and_rejects_architecture_change(tmp_path: Path):
         train(model_recipe("tiny", "gpt2"), dataset, resume=checkpoint, checkpoint_dir=tmp_path / "bad", max_steps=6)
     with pytest.raises(ValueError, match="model configuration"):
         train(model_recipe("tiny", "qwen3"), dataset, resume=checkpoint, checkpoint_dir=tmp_path / "bad-qwen3", max_steps=6)
+
+
+def test_deterministic_seeding_is_strict_not_warning_only():
+    import torch
+    from trashpanda.train import seed_everything
+
+    enabled = torch.are_deterministic_algorithms_enabled()
+    warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
+    cudnn = (torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark)
+    try:
+        torch.use_deterministic_algorithms(True, warn_only=True)
+        seed_everything(97)
+        assert torch.are_deterministic_algorithms_enabled()
+        assert not torch.is_deterministic_algorithms_warn_only_enabled()
+    finally:
+        torch.use_deterministic_algorithms(enabled, warn_only=warn_only)
+        torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = cudnn
