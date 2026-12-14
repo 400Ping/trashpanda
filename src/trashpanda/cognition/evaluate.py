@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from contextlib import contextmanager, nullcontext
 import random
 import time
 
@@ -105,13 +106,22 @@ def _profile_call(enabled, call):
     return result, counter.get_total_flops()
 
 
+@contextmanager
+def _frozen_parameters(module):
+    flags = [(parameter, parameter.requires_grad) for parameter in module.parameters()]
+    try:
+        module.requires_grad_(False)
+        yield
+    finally:
+        for parameter, flag in flags:
+            parameter.requires_grad_(flag)
+
+
 @torch.no_grad()
 def evaluate(system, data, split, *, protocol='smoke', profile_flops=False):
-    from contextlib import nullcontext
     context = nullcontext()
     if profile_flops:
-        from .costs import frozen_parameters
-        context = frozen_parameters(system)
+        context = _frozen_parameters(system)
     # ModuleTracker must not register autograd hooks on no-grad parameter views.
     with context:
         return _evaluate(system, data, split, protocol=protocol, profile_flops=profile_flops)

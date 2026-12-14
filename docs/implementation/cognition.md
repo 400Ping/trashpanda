@@ -5,7 +5,7 @@ CPU is the default; explicit single-device CUDA execution is also supported.
 The authoritative SQLite memory/index remains on CPU, with explicit tensor
 transfers at retrieval boundaries. CUDA runs require an available GPU and
 `CUBLAS_WORKSPACE_CONFIG=:4096:8`; deterministic-kernel failures are fatal.
-See the [Colab execution amendment](../experiments/latent-core-colab.md).
+See the [Colab execution amendment](https://github.com/AtA-Systems/trashpanda-research/blob/eb7ffa5c9b31063518f3450f521741f605ad8fd7/docs/experiments/latent-core-colab.md).
 `trashpanda.cognition.config.v1` and `trashpanda.cognition.interface.v1` reject
 unknown versions/keys. See `examples/latent-core-tiny.json` for resolved defaults.
 
@@ -72,7 +72,7 @@ logical snapshot when present. Neither a native Hugging Face export nor an
 
 ## Audit and recovery guarantees
 
-The [Milestone 1 engineering audit](cognition-milestone-1-audit.md) maps each
+The [Milestone 1 engineering audit](https://github.com/AtA-Systems/trashpanda-research/blob/eb7ffa5c9b31063518f3450f521741f605ad8fd7/docs/implementation/cognition-milestone-1-audit.md) maps each
 child issue to implementation and executable evidence. Snapshot restoration
 validates the complete v1 schema and typed records, then atomically validates
 write references: each must identify an episode in the same session, with

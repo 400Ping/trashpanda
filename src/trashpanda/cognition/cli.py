@@ -41,11 +41,6 @@ def register(commands):
             p.add_argument('--memory', type=Path)
             p.add_argument('--swap', choices=('encoder', 'decoder', 'core'))
             p.add_argument('--depth', type=int)
-    compare = commands.add_parser('compare', help='aggregate complete three-seed modular/baseline evidence')
-    compare.add_argument('--modular', type=Path, nargs='+', required=True)
-    compare.add_argument('--baselines', type=Path, nargs='+', required=True)
-    compare.add_argument('--costs', type=Path, nargs='+', required=True)
-    compare.add_argument('--output', type=Path, required=True)
 
 
 def _config(args):
@@ -215,12 +210,6 @@ def dispatch(args):
         print(json.dumps(config.to_dict() | {'stage_budgets': {stage: config.updates for stage in STAGES}}, indent=2))
     elif command == 'prepare':
         prepare(args.output, _config(args))
-    elif command == 'compare':
-        from .artifacts import write_json
-        from .comparison import from_files
-        report = from_files(args.modular, args.baselines, args.costs)
-        args.output.mkdir(parents=True, exist_ok=False)
-        write_json(args.output / 'report.json', report)
     elif command == 'train':
         _train(args)
     elif command == 'export':

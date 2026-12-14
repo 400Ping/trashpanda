@@ -5,7 +5,7 @@ Spanish encoders and decoders to a tokenizer-free recurrent transformer through
 masked, normalized tensors. It uses no downloaded model, network service or
 remote code. Tiny is a wiring check, not evidence of accuracy or general
 language ability. See the [wire contract](implementation/cognition.md) and the
-[research protocol and status](experiments/latent-core-protocol.md).
+[research protocol and status](https://github.com/AtA-Systems/trashpanda-research/blob/eb7ffa5c9b31063518f3450f521741f605ad8fd7/docs/experiments/latent-core-protocol.md).
 
 ```sh
 uv run trashpanda cognition show-config --recipe latent-core-tiny
@@ -96,11 +96,11 @@ uv run trashpanda cognition evaluate --checkpoint research/boundary-11-00000 --d
 
 **The current research command is intentionally partial:** it measures modular
 replacement/intervention variants and reports `partial_single_seed`, missing
-comparison evidence, and null aggregate gates. Matched causal-LM baselines,
-their evaluation/report integration, cross-seed uncertainty and complete cost
-accounting remain in [#77](https://github.com/AtA-Systems/trashpanda/issues/77).
-[Milestone 1 reports](../reports/cognition/milestone-1/README.md) are initial
-observations, not evidence that these outstanding comparisons were implemented.
+comparison evidence, and null aggregate gates. For multi-seed analysis, see the
+[comparison findings](https://github.com/AtA-Systems/trashpanda/wiki/COG-MS-001-Comparison)
+and [pinned reproduction environment](https://github.com/AtA-Systems/trashpanda-research).
+The historical `cognition compare` command belongs to that environment, not
+this software CLI.
 Checkpoint selection uses validation losses only, never test results.
 
 Common failures:
@@ -121,9 +121,3 @@ Common failures:
   result, not duplicate writes. Never reuse an incomplete checkpoint directory.
 - CUDA unavailable: CUDA-configured artifacts require CUDA; CPU/GPU bitwise
   equivalence is not promised. The quickstart above uses CPU defaults.
-
-The [comparative study amendment](experiments/latent-core-comparisons.md) specifies
-the matched native-LM runner, Drive/CUDA preflight and cost/uncertainty methodology.
-Once its complete report set exists, `cognition compare --modular FILE... --baselines
-FILE... --costs FILE... --output DIR` validates and aggregates the three seeds.
-Implementation/preflight is not evidence that the baseline study has run.
