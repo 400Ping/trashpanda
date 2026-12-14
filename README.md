@@ -14,6 +14,15 @@ and a local, synthetic-data federated training prototype. Provenance records
 are evidence mechanisms, not a delivered certification, legal conclusion,
 safety verdict, or privacy guarantee. [Read the vision and boundaries →](docs/vision.md)
 
+## Research and development
+
+Before proposing research or a substantial design change, read [CONTRIBUTING.md](CONTRIBUTING.md).
+The [Research Wiki](https://github.com/AtA-Systems/trashpanda/wiki) records what
+we tried, why we changed direction and which questions are worth revisiting.
+Use [Discussions](https://github.com/AtA-Systems/trashpanda/discussions/85) for
+ideas and interpretations, [issues](https://github.com/AtA-Systems/trashpanda/issues)
+for agreed work and [reports](reports/README.md) for evidence.
+
 ## What is implemented
 
 | Capability | Current scope and implementation details |
@@ -26,7 +35,7 @@ safety verdict, or privacy guarantee. [Read the vision and boundaries →](docs/
 | Provenance-carrying checkpoints/exports | Versioned input/preparation/run/evaluation/artifact records, canonical identities, payload hashes, offline verification, and native HF export bundles. Adopters still provide policy/trust and interpret claims. [Implementation contract](docs/implementation/provenance.md) |
 | Local federated training prototype | Two local CPU participant processes, bounded round-local training, deterministic weighted averaging, crash-resumable file exchange, held-out evaluation, and portable round provenance using synthetic data. This is a research fixture, not a privacy guarantee or cross-machine service. [Federation implementation](docs/implementation/federation.md) · [Quickstart](docs/getting-started-federation.md) |
 
-[First Model (#1)](https://github.com/rawkintrevo/trashpanda/issues/1) is the initial
+[First Model (#1)](https://github.com/AtA-Systems/trashpanda/issues/1) is the initial
 milestone, not the whole project. Historical A100 records describe bounded
 experiments; **the configured 6B-target training and final-artifact delivery are
 not established as complete**. [Evidence and artifact availability →](docs/experiments.md)
@@ -82,7 +91,7 @@ Project code is [Apache-2.0 licensed](LICENSE). Data, tokenizer, and weight righ
 require separate review. “Approved data” means approved under an organization's
 policy—not automatically safe, legally cleared, or certified by Trashpanda.
 
-For contributions, start with the [open issues](https://github.com/rawkintrevo/trashpanda/issues)
+For contributions, start with the [open issues](https://github.com/AtA-Systems/trashpanda/issues)
 and distinguish fixes to current behavior from changes to the proposed designs.
 
 ### Experimental latent cognition
