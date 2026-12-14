@@ -21,7 +21,7 @@ The [Research Wiki](https://github.com/AtA-Systems/trashpanda/wiki) records what
 we tried, why we changed direction and which questions are worth revisiting.
 Use [Discussions](https://github.com/AtA-Systems/trashpanda/discussions/85) for
 ideas and interpretations, [issues](https://github.com/AtA-Systems/trashpanda/issues)
-for agreed work and [reports](reports/README.md) for evidence.
+for agreed work. [Trashpanda Research](https://github.com/AtA-Systems/trashpanda-research) holds experiment protocols, runners and evidence; [software benchmarks](reports/README.md) stay here.
 
 ## What is implemented
 
