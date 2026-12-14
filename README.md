@@ -91,3 +91,5 @@ The separate [`trashpanda cognition` recipe](docs/getting-started-cognition.md)
 runs a small offline bilingual, recurrent, memory-backed prototype. Tiny
 execution is not a quality result and does not change the existing Qwen3
 `cognitive-core` recipe or native Hugging Face exports.
+
+[Research roadmap](https://github.com/AtA-Systems/trashpanda/wiki/Cognition-Roadmap) · [Research journal](https://github.com/AtA-Systems/trashpanda/wiki/Cognition-Journal) · [Experiment reports](reports/cognition/README.md)
