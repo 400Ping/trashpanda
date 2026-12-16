@@ -6,7 +6,7 @@ export const deployment = {
 };
 export const brands = {
   trashpanda: {name: 'Trashpanda', primary: '#087568', dark: '#51daca'},
-  frontrange: {name: 'FrontRange', primary: '#315d91', dark: '#90c6ff'},
+  frontrange: {name: 'Frontrange', primary: '#315d91', dark: '#90c6ff'},
 };
 export type BrandId = keyof typeof brands;
 export const defaultBrand: BrandId = 'trashpanda';
