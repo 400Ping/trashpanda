@@ -24,6 +24,11 @@ or the Discussion threads. To read its history offline:
 git clone https://github.com/AtA-Systems/trashpanda.wiki.git
 ```
 
+## Website
+
+Edit Markdown directly in `docs/` for both GitHub and the website. For local
+preview, navigation and branding, see [website/README.md](website/README.md).
+
 ## Engineering changes
 
 Check the issue for the intended base branch. Use a short-lived branch and a

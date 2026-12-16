@@ -10,3 +10,5 @@ prepared
 *.pt
 *.safetensors
 test-results
+
+website/

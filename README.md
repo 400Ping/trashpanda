@@ -66,6 +66,8 @@ The [roadmap](docs/roadmap/README.md) tracks remaining first-model work.
 
 ## Start here
 
+[Browse the technical documentation](docs/README.md) or [preview the website locally](website/README.md).
+
 - [Google Colab walkthrough](examples/trashpanda_colab.ipynb) · [Open in Colab](https://colab.research.google.com/github/rawkintrevo/trashpanda/blob/main/examples/trashpanda_colab.ipynb):
   select Llama or GPT-2, persist data and checkpoints in Google Drive, resume across
   sessions, and inspect/export a provenance-carrying model.

@@ -1,0 +1,27 @@
+:root {
+  --ifm-color-primary: var(--brand-light);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--ifm-color-primary), black 10%);
+  --ifm-color-primary-darker: color-mix(in srgb, var(--ifm-color-primary), black 16%);
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--ifm-color-primary), black 25%);
+  --ifm-color-primary-light: color-mix(in srgb, var(--ifm-color-primary), white 10%);
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--ifm-color-primary), white 16%);
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--ifm-color-primary), white 25%);
+  --ifm-heading-font-weight: 750;
+  --ifm-navbar-shadow: 0 1px var(--ifm-color-emphasis-200);
+}
+[data-theme='dark'] { --ifm-color-primary: var(--brand-dark); }
+.brand-select {
+  padding: .4rem;
+  margin-right: .8rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: .45rem;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+@media (max-width: 620px) {
+  .navbar__brand:has(+ .brand-select) .navbar__title { display: none; }
+  .navbar__brand { margin-right: .25rem; }
+}
